@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมตอบคำถาม วิทย์/เทคโนโลยี (แนว TPAT3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .choice-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <main class="w-full max-w-3xl">
+        
+        <!-- ================= START SCREEN ================= -->
+        <div id="start-screen" class="glass-panel rounded-3xl p-8 md:p-12 text-center fade-in">
+            <div class="mb-6 inline-flex items-center justify-center w-20 h-20 bg-indigo-500 rounded-full bg-opacity-20 text-indigo-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
+                เกมทดสอบความรู้<br>ข่าวสารวิทยาศาสตร์และเทคโนโลยี
+            </h1>
+            <p class="text-slate-300 mb-8 text-lg md:text-xl max-w-xl mx-auto leading-relaxed">
+                จำลองข้อสอบแนว TPAT3 (พาร์ทข่าวสาร) จำนวน 5 ข้อ 5 ตัวเลือก<br>
+                เน้นความถูกต้องทางวิชาการและทันเหตุการณ์
+            </p>
+            <button onclick="startGame()" class="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold py-4 px-12 rounded-full text-xl shadow-lg transform transition hover:scale-105 active:scale-95">
+                เริ่มทำแบบทดสอบ
+            </button>
+        </div>
+
+        <!-- ================= QUIZ SCREEN ================= -->
+        <div id="quiz-screen" class="hidden glass-panel rounded-3xl p-6 md:p-10">
+            
+            <div class="flex justify-between items-center mb-6 border-b border-slate-600 pb-4">
+                <span class="text-slate-400 font-medium" id="question-tracker">ข้อ 1 / 5</span>
+                <span class="text-slate-400 font-medium text-sm">แนวข้อสอบ TPAT3</span>
+            </div>
+
+            <div class="mb-8">
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed">
+                    <!-- คำถามจะถูกโหลดมาใส่ที่นี่ -->
+                </h2>
+            </div>
+
+            <div id="choices-container" class="space-y-3 mb-8">
+                <!-- ตัวเลือกจะถูกโหลดมาใส่ที่นี่ด้วย JavaScript -->
+            </div>
+
+            <!-- ส่วนแสดงผลลัพธ์และเหตุผล (Feedback) -->
+            <div id="feedback-section" class="hidden mt-6 p-5 rounded-2xl border fade-in">
+                <div class="flex items-start gap-4">
+                    <div id="feedback-icon" class="mt-1">
+                        <!-- Icon (ถูก/ผิด) -->
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+                        <p id="feedback-correct-ans" class="text-green-400 font-medium mb-2 hidden"></p>
+                        <p id="feedback-reason" class="text-slate-200 leading-relaxed text-sm md:text-base"></p>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-xl transition">
+                        ข้อต่อไป ➜
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="hidden glass-panel rounded-3xl p-8 md:p-12 text-center">
+            <h2 class="text-4xl font-bold mb-6 text-white">สรุปคะแนนของคุณ</h2>
+            
+            <div class="relative w-40 h-40 mx-auto mb-8">
+                <svg class="w-full h-full" viewBox="0 0 36 36">
+                    <path class="text-slate-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                    <path id="score-ring" class="text-green-500" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-5xl font-bold">
+                    <span id="score-display">0</span><span class="text-2xl text-slate-400">/5</span>
+                </div>
+            </div>
+
+            <p id="result-message" class="text-xl mb-8 text-slate-300"></p>
+
+            <button onclick="restartGame()" class="bg-white text-indigo-900 hover:bg-slate-200 font-semibold py-3 px-8 rounded-full text-lg shadow-lg transition">
+                เล่นอีกครั้ง
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // ข้อมูลคำถาม 5 ข้อ เน้นข่าวสารวิทยาศาสตร์และเทคโนโลยีที่ถูกต้องตามหลักวิชาการ
+        const quizData = [
+            {
+                question: "1. ภารกิจ Artemis ขององค์การ NASA มีเป้าหมายหลักที่สำคัญที่สุดในระยะสั้นคืออะไร?",
+                choices: [
+                    "ค้นหาร่องรอยของสิ่งมีชีวิตบนดาวอังคาร",
+                    "ส่งมนุษย์กลับไปเหยียบดวงจันทร์และตั้งฐานที่มั่นถาวร",
+                    "สำรวจพื้นที่บริเวณขอบระบบสุริยะด้วยยานไร้คนขับ",
+                    "พัฒนาระบบป้องกันอุกกาบาตพุ่งชนโลก",
+                    "สร้างสถานีอวกาศนานาชาติแห่งใหม่ทดแทน ISS"
+                ],
+                correctAnswer: 1, // Index 1
+                reason: "โครงการ Artemis มีเป้าหมายเพื่อส่งมนุษย์ (รวมถึงผู้หญิงและคนผิวสีคนแรก) กลับไปสำรวจดวงจันทร์ และสร้างฐานที่มั่นถาวร (Artemis Base Camp) เพื่อเตรียมความพร้อมสำหรับภารกิจส่งมนุษย์ไปดาวอังคารในอนาคต"
+            },
+            {
+                question: "2. ความสำเร็จครั้งประวัติศาสตร์ของ National Ignition Facility (NIF) ในการทดลองปฏิกิริยานิวเคลียร์ฟิวชัน (Nuclear Fusion) คือเหตุการณ์ใด?",
+                choices: [
+                    "การสร้างเตาปฏิกรณ์ฟิวชันเชิงพาณิชย์เครื่องแรกของโลกสำเร็จ",
+                    "การรวมนิวเคลียสของยูเรเนียมโดยไม่เกิดกากกัมมันตรังสี",
+                    "การทำให้เกิด Net Energy Gain (พลังงานที่ได้ออกมามากกว่าพลังงานที่ใช้จุดชนวน)",
+                    "การสร้างดาวฤกษ์จำลองขนาดเล็กในชั้นบรรยากาศโลก",
+                    "การกักเก็บพลาสมาอุณหภูมิสูงได้นานเกิน 1 ปี"
+                ],
+                correctAnswer: 2, // Index 2
+                reason: "NIF ประสบความสำเร็จในการทำให้เกิด 'Net Energy Gain' หรือพลังงานสุทธิเป็นบวกในปฏิกิริยาฟิวชันเป็นครั้งแรก (Scientific Energy Breakeven) ซึ่งหมายความว่าพลังงานที่เกิดจากปฏิกิริยามีมากกว่าพลังงานเลเซอร์ที่ป้อนเข้าไปเพื่อจุดชนวน"
+            },
+            {
+                question: "3. เทคโนโลยี Generative AI อย่าง ChatGPT ทำงานโดยอาศัยโมเดลสถาปัตยกรรม (Architecture) ใดเป็นหลักในการประมวลผลภาษาธรรมชาติ?",
+                choices: [
+                    "Convolutional Neural Network (CNN)",
+                    "Generative Adversarial Network (GAN)",
+                    "Recurrent Neural Network (RNN)",
+                    "Transformer",
+                    "Random Forest"
+                ],
+                correctAnswer: 3, // Index 3
+                reason: "ChatGPT พัฒนาบนสถาปัตยกรรม Transformer (ตัว T ใน GPT ย่อมาจาก Transformer) ซึ่งเปิดตัวโดย Google ในปี 2017 มีความสามารถโดดเด่นในการจัดการข้อมูลแบบลำดับ (Sequence) เช่น ข้อความ โดยอาศัยกลไก Self-Attention"
+            },
+            {
+                question: "4. เทคโนโลยี CRISPR-Cas9 ซึ่งนักวิทยาศาสตร์ผู้ค้นพบได้รับรางวัลโนเบลสาขาเคมี มีกลไกการทำงานเพื่อใช้ประโยชน์หลักในด้านใด?",
+                choices: [
+                    "การสังเคราะห์โปรตีนและกรดอะมิโนเทียม",
+                    "การสร้างและจำลองวัคซีนชนิด mRNA",
+                    "การถอดรหัสจีโนมมนุษย์แบบรวดเร็ว",
+                    "การโคลนนิ่งสเต็มเซลล์จากตัวอ่อนมนุษย์",
+                    "การตัดต่อและแก้ไขยีน (Gene Editing) ที่แม่นยำ"
+                ],
+                correctAnswer: 4, // Index 4
+                reason: "CRISPR-Cas9 เปรียบเสมือน 'กรรไกรตัดต่อพันธุกรรมระดับโมเลกุล' ที่ช่วยให้นักวิทยาศาสตร์สามารถแก้ไข ตัดทิ้ง หรือเพิ่มแทรก DNA ในตำแหน่งที่เจาะจงของสิ่งมีชีวิตได้อย่างแม่นยำและรวดเร็วกว่าเทคโนโลยีเดิม"
+            },
+            {
+                question: "5. วัสดุตัวนำยิ่งยวด (Superconductor) มีคุณสมบัติพิเศษทางฟิสิกส์ 2 ประการที่สำคัญที่สุดคือข้อใด?",
+                choices: [
+                    "ทนความร้อนได้สูงที่สุดและไม่สะสมประจุไฟฟ้า",
+                    "มีความต้านทานไฟฟ้าเป็นศูนย์ และผลักเส้นแรงแม่เหล็ก (Meissner effect)",
+                    "เปลี่ยนพลังงานแสงอาทิตย์เป็นไฟฟ้าได้ 100% และสะท้อนรังสี UV",
+                    "มีความแข็งแรงกว่าเพชร 10 เท่า และน้ำหนักเบากว่าอากาศ",
+                    "เป็นฉนวนไฟฟ้าที่ดีเยี่ยมเมื่ออยู่ในอุณหภูมิติดลบ และนำไฟฟ้าได้ดีในอุณหภูมิห้อง"
+                ],
+                correctAnswer: 1, // Index 1
+                reason: "ตัวนำยิ่งยวดมีคุณสมบัติหลักคือ 1) ความต้านทานไฟฟ้าเป็นศูนย์ (Zero electrical resistance) ทำให้นำไฟฟ้าโดยไม่สูญเสียพลังงาน และ 2) ปรากฏการณ์ไมสเนอร์ (Meissner effect) คือความสามารถในการผลักสนามแม่เหล็กออกจากตัวมันเอง ทำให้เกิดการลอยตัวเหนือแม่เหล็กได้"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionTracker = document.getElementById('question-tracker');
+        const questionText = document.getElementById('question-text');
+        const choicesContainer = document.getElementById('choices-container');
+        
+        const feedbackSection = document.getElementById('feedback-section');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackCorrectAns = document.getElementById('feedback-correct-ans');
+        const feedbackReason = document.getElementById('feedback-reason');
+
+        const svgCorrect = `<svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+        const svgWrong = `<svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+
+        
+        function startGame() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const currentData = quizData[currentQuestionIndex];
+            
+            // อัปเดต UI
+            questionTracker.innerText = `ข้อ ${currentQuestionIndex + 1} / ${quizData.length}`;
+            questionText.innerText = currentData.question;
+            feedbackSection.classList.add('hidden');
+            
+            // สร้างปุ่มตัวเลือก
+            choicesContainer.innerHTML = '';
+            currentData.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 p-4 rounded-xl flex items-center gap-4';
+                btn.onclick = () => selectAnswer(index);
+                
+                // สร้างวงกลมตัวเลขด้านหน้า
+                const numCircle = document.createElement('span');
+                numCircle.className = 'flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-slate-300 border border-slate-600';
+                numCircle.innerText = index + 1;
+                
+                const textSpan = document.createElement('span');
+                textSpan.innerText = choice;
+                textSpan.className = 'flex-1';
+
+                btn.appendChild(numCircle);
+                btn.appendChild(textSpan);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (hasAnswered) return; // ป้องกันการตอบซ้ำ
+            hasAnswered = true;
+
+            const currentData = quizData[currentQuestionIndex];
+            const isCorrect = (selectedIndex === currentData.correctAnswer);
+            
+            const buttons = choicesContainer.querySelectorAll('button');
+            
+            // ปรับแต่งสีปุ่มหลังตอบ
+            buttons.forEach((btn, index) => {
+                btn.disabled = true; // ปิดปุ่มทั้งหมด
+                btn.classList.remove('hover:bg-slate-700', 'bg-slate-800');
+                
+                const numCircle = btn.querySelector('span:first-child');
+
+                if (index === currentData.correctAnswer) {
+                    // ปุ่มที่ถูกต้อง (สีเขียว)
+                    btn.classList.add('bg-green-900', 'bg-opacity-40', 'border-green-500', 'text-green-300');
+                    numCircle.classList.replace('bg-slate-700', 'bg-green-600');
+                    numCircle.classList.replace('text-slate-300', 'text-white');
+                    numCircle.classList.replace('border-slate-600', 'border-green-500');
+                } else if (index === selectedIndex && !isCorrect) {
+                    // ปุ่มที่เลือกผิด (สีแดง)
+                    btn.classList.add('bg-red-900', 'bg-opacity-40', 'border-red-500', 'text-red-300');
+                    numCircle.classList.replace('bg-slate-700', 'bg-red-600');
+                    numCircle.classList.replace('text-slate-300', 'text-white');
+                    numCircle.classList.replace('border-slate-600', 'border-red-500');
+                } else {
+                    // ปุ่มอื่นๆ ทำให้จางลง
+                    btn.classList.add('opacity-50', 'bg-slate-800');
+                }
+            });
+
+            // ตั้งค่ากล่องแสดงเหตุผล (Feedback)
+            feedbackSection.classList.remove('hidden');
+            feedbackCorrectAns.classList.add('hidden'); // ซ่อนเฉลยก่อน
+            
+            if (isCorrect) {
+                score++;
+                feedbackIcon.innerHTML = svgCorrect;
+                feedbackTitle.innerText = "ถูกต้องยอดเยี่ยม!";
+                feedbackTitle.className = "text-xl font-bold mb-2 text-green-400";
+                feedbackSection.className = "mt-6 p-5 rounded-2xl border border-green-500/30 bg-green-900/10 fade-in";
+            } else {
+                feedbackIcon.innerHTML = svgWrong;
+                feedbackTitle.innerText = "ยังไม่ถูกต้อง";
+                feedbackTitle.className = "text-xl font-bold mb-1 text-red-400";
+                
+                // โชว์เฉลยที่ถูกต้อง
+                feedbackCorrectAns.innerText = `เฉลย: ${currentData.choices[currentData.correctAnswer]}`;
+                feedbackCorrectAns.classList.remove('hidden');
+                
+                feedbackSection.className = "mt-6 p-5 rounded-2xl border border-red-500/30 bg-red-900/10 fade-in";
+            }
+
+            feedbackReason.innerHTML = `<strong>คำอธิบาย:</strong> ${currentData.reason}`;
+            
+            // เปลี่ยนปุ่ม 'ข้อต่อไป' เป็น 'ดูผลคะแนน' ในข้อสุดท้าย
+            const nextBtn = feedbackSection.querySelector('button');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerText = "ดูผลคะแนนรวม 🏆";
+                nextBtn.classList.replace('bg-blue-600', 'bg-purple-600');
+                nextBtn.classList.replace('hover:bg-blue-700', 'hover:bg-purple-700');
+            } else {
+                nextBtn.innerText = "ข้อต่อไป ➜";
+                nextBtn.classList.replace('bg-purple-600', 'bg-blue-600');
+                nextBtn.classList.replace('hover:bg-purple-700', 'hover:bg-blue-700');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+
+            document.getElementById('score-display').innerText = score;
+            
+            // Animate วงแหวนคะแนน (Score Ring)
+            const ring = document.getElementById('score-ring');
+            const percentage = (score / quizData.length) * 100;
+            setTimeout(() => {
+                ring.style.transition = 'stroke-dasharray 1s ease-in-out';
+                ring.setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+
+            const msgEl = document.getElementById('result-message');
+            if (score === 5) {
+                msgEl.innerHTML = "สุดยอด! คุณมีความรู้รอบตัวด้านวิทยาศาสตร์และเทคโนโลยีอัปเดตมากๆ <br>พร้อมสอบ TPAT3 แล้ว!";
+                msgEl.className = "text-xl mb-8 text-green-400 font-medium leading-relaxed";
+                ring.classList.replace('text-green-500', 'text-green-400');
+            } else if (score >= 3) {
+                msgEl.innerHTML = "ทำได้ดีมาก! มีความรู้พื้นฐานและติดตามข่าวสารได้ดี แต่อาจจะต้องทบทวนอีกนิดหน่อยนะ";
+                msgEl.className = "text-xl mb-8 text-blue-400 font-medium leading-relaxed";
+                ring.classList.replace('text-green-500', 'text-blue-400');
+            } else {
+                msgEl.innerHTML = "ไม่เป็นไร! นี่เป็นโอกาสดีในการเรียนรู้ข้อมูลใหม่ๆ ลองทบทวนคำอธิบายแล้วทำใหม่อีกครั้งนะ";
+                msgEl.className = "text-xl mb-8 text-yellow-400 font-medium leading-relaxed";
+                ring.classList.replace('text-green-500', 'text-yellow-400');
+            }
+        }
+
+        function restartGame() {
+            // รีเซ็ตวงแหวน
+            const ring = document.getElementById('score-ring');
+            ring.style.transition = 'none';
+            ring.setAttribute('stroke-dasharray', `0, 100`);
+            
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
